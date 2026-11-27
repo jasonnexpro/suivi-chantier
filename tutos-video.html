@@ -1,0 +1,49 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tutos vidéo Suivi Chantier</title>
+<meta name="theme-color" content="#0b5a3c">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* Page des tutos vidéo : mêmes couleurs que le mode d'emploi, une grille de vidéos, un lecteur par-dessus la page. */
+:root{--bg:#f2f6f3;--paper:#fff;--ink:#14211b;--muted:#5a6b62;--line:#d5e2da;--brand:#0b5a3c;--brand-ink:#fff;--accent:#0a7a4b;--display:"Archivo","Arial Narrow",Arial,sans-serif;--body:"Source Sans 3","Segoe UI",Arial,sans-serif}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0f1613;--paper:#17211c;--ink:#e3ece7;--muted:#9fb0a8;--line:#2c3b35;--brand:#0d4a33;--brand-ink:#eafff3;--accent:#59c99a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1613;--paper:#17211c;--ink:#e3ece7;--muted:#9fb0a8;--line:#2c3b35;--brand:#0d4a33;--brand-ink:#eafff3;--accent:#59c99a;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.45 var(--body)}
+.wrap{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{background:var(--brand);color:var(--brand-ink)}header .wrap{padding-block:22px 22px}
+.back{display:inline-block;margin-bottom:14px;font:700 16px var(--body);color:var(--brand-ink);text-decoration:none;border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:6px 14px}
+h1{font:800 clamp(28px,6vw,40px)/1.1 var(--display);margin:0 0 6px}header p{margin:0;opacity:.9}
+main .wrap{padding-block:18px 40px}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px}
+@media (max-width:520px){.vgrid{grid-template-columns:repeat(2,1fr);gap:12px}}
+.vcard{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:8px;border-radius:14px}
+.vcard:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.vthumb{position:relative;display:block;aspect-ratio:9/16;border-radius:14px;overflow:hidden;background:var(--paper);border:1px solid var(--line)}
+.vthumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s}
+.vcard:hover .vthumb img{transform:scale(1.04)}
+.vthumb i{position:absolute;right:10px;bottom:10px;width:46px;height:46px;border-radius:50%;background:rgba(10,122,75,.92);color:#fff;font-style:normal;font-size:20px;display:flex;align-items:center;justify-content:center;padding-left:4px;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.vname{font:700 16px/1.25 var(--body);color:var(--ink)}.vname b{color:var(--accent);font-family:var(--display)}
+#vbox{position:fixed;inset:0;z-index:50;background:rgba(5,15,10,.86);display:flex;align-items:center;justify-content:center;padding:16px}
+#vbox[hidden]{display:none}
+#vbox video{max-width:100%;max-height:calc(100dvh - 90px);aspect-ratio:9/16;border-radius:16px;background:#000;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+#vbox .vx{position:absolute;top:max(12px,env(safe-area-inset-top,0px));right:12px;width:48px;height:48px;border:0;border-radius:50%;background:#fff;color:#14211b;font:700 24px var(--body);cursor:pointer}
+#vbox .vt{position:absolute;bottom:max(14px,env(safe-area-inset-bottom,0px));left:16px;right:16px;text-align:center;color:#fff;font:700 16px var(--body)}
+</style>
+<header><div class="wrap"><a class="back" href="mode-emploi.html">← Mode d'emploi</a><h1>Tutos vidéo</h1><p>Chaque geste en vidéo, en moins de 30 secondes. Touche une vidéo pour la regarder.</p></div></header>
+<main><div class="wrap"><div class="vgrid" id="grid"></div></div></main>
+<div id="vbox" hidden role="dialog" aria-modal="true" aria-label="Tuto vidéo"><video controls playsinline preload="metadata"></video><button type="button" class="vx" aria-label="Fermer">✕</button><div class="vt"></div></div>
+<script>
+const VIDS=[['01-installer','Installer l’application'],['02-connexion-notifications','Se connecter et les notifications'],['03-remplir-un-suivi','Remplir un suivi'],['04-travailler-a-plusieurs','Travailler à plusieurs'],['05-pv-de-reception','Faire le PV de réception'],['06-prise-de-cotes','La prise de cotes'],['07-demandes','Électricien, filets, arrêt de matériel'],['08-tournee','Préparer ta tournée'],['09-rapport-du-vendredi','Le rapport du vendredi'],['10-reglages','Régler l’appli à ton goût']];
+const grid=document.getElementById('grid');
+VIDS.forEach(([id,name],k)=>{const b=document.createElement('button');b.type='button';b.className='vcard';b.dataset.v=id;
+ b.innerHTML=`<span class="vthumb"><img src="videos/${id}.jpg" alt="" loading="lazy"><i>▶</i></span><span class="vname"><b>${String(k+1).padStart(2,'0')}</b> ${name}</span>`;grid.appendChild(b);});
+const box=document.getElementById('vbox'),v=box.querySelector('video'),t=box.querySelector('.vt');let back=null;
+const close=()=>{v.pause();v.removeAttribute('src');v.load();box.hidden=true;if(back)back.focus();};
+const open=(id,btn)=>{back=btn;v.src='videos/'+id+'.mp4';v.poster='videos/'+id+'.jpg';t.textContent=(VIDS.find(x=>x[0]===id)||[])[1]||'';box.hidden=false;box.querySelector('.vx').focus();v.play().catch(()=>{});};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){open(b.dataset.v,b);return;}if(!box.hidden&&(e.target===box||e.target.closest('.vx')))close();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!box.hidden)close();});
+v.addEventListener('ended',()=>setTimeout(close,600));
+// Lien direct vers une vidéo : tutos-video.html#03-remplir-un-suivi
+if(location.hash.length>1){const id=decodeURIComponent(location.hash.slice(1));if(VIDS.some(x=>x[0]===id))open(id,null);}
+</script>
+</html>
